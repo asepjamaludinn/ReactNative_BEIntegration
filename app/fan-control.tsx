@@ -26,7 +26,6 @@ const TRACK_HEIGHT = 40;
 const THUMB_SIZE = 32;
 const PADDING = 4;
 
-// Komponen CustomSwitch (tidak ada perubahan)
 interface CustomSwitchProps {
   value: boolean;
   onValueChange: () => void;
@@ -83,7 +82,6 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   );
 };
 
-// Komponen StatusItem (tidak ada perubahan)
 const StatusItem: React.FC<{
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
@@ -111,7 +109,6 @@ export default function FanControlScreen() {
   const { deviceId } = useLocalSearchParams<{ deviceId: string }>();
   const router = useRouter();
 
-  // --- [PERBAIKAN] Ambil seluruh daftar 'devices' dari context ---
   const { devices, getDeviceById, isLoading: isContextLoading } = useDevices();
   const [isActionLoading, setActionLoading] = useState(false);
 

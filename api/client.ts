@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
 import { Alert } from "react-native";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -12,12 +13,6 @@ const getAuthToken = async () => {
   }
 };
 
-/**
- * @param endpoint - Path API setelah '/api', contoh: '/auth/login'.
- * @param method - Metode HTTP (GET, POST, PUT, PATCH, DELETE).
- * @param body - Body permintaan. Bisa berupa objek biasa (untuk JSON) atau FormData (untuk upload file).
- * @param isProtected - Tentukan apakah endpoint ini memerlukan token otentikasi.
- */
 export const apiRequest = async (
   endpoint: string,
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
@@ -30,7 +25,11 @@ export const apiRequest = async (
     if (isProtected) {
       const token = await getAuthToken();
       if (!token) {
-        throw new Error("Authentication token not found.");
+        // [PERBAIKAN] Jika tidak ada token, langsung logout tanpa membuat request
+        console.log("Authentication token not found. Logging out.");
+        await AsyncStorage.multiRemove(["userToken", "userRole"]);
+        router.replace("/(auth)/login");
+        return null;
       }
       headers["Authorization"] = `Bearer ${token}`;
     }
@@ -52,6 +51,22 @@ export const apiRequest = async (
       body: requestBody,
     });
 
+    // [PERBAIKAN UTAMA] Tangani error otentikasi secara terpusat
+    if (response.status === 401 || response.status === 403) {
+      console.log("Authentication error from server. Logging out.");
+      await AsyncStorage.multiRemove(["userToken", "userRole"]);
+
+      // Menggunakan replace agar pengguna tidak bisa kembali ke layar sebelumnya yang rusak
+      router.replace("/(auth)/login");
+
+      Alert.alert(
+        "Session Expired",
+        "Your session has expired. Please log in again."
+      );
+      return null; // Menghentikan eksekusi lebih lanjut
+    }
+
+    // Coba parsing JSON setelah memeriksa status, karena response error mungkin tidak berisi JSON
     const responseData = await response.json();
 
     if (!response.ok) {
@@ -69,6 +84,13 @@ export const apiRequest = async (
       Alert.alert(
         "Connection Error",
         "Could not connect to the server. Please check your network."
+      );
+    } else if (error.message.toLowerCase().includes("json")) {
+      // Menangani kasus di mana server mengembalikan error non-JSON
+      console.error("Failed to parse JSON response from server.");
+      Alert.alert(
+        "Server Error",
+        "Received an invalid response from the server."
       );
     }
     return null;

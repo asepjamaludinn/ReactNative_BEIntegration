@@ -275,7 +275,7 @@ export default function HistoryScreen() {
 
   const handleSelectFilter = (filter: FilterType) => {
     setActiveFilter(filter);
-    setFilterVisible(false); 
+    setFilterVisible(false);
   };
   const handleLoadMore = () => {
     if (!isFetchingMore && logs.length < pagination.total) {

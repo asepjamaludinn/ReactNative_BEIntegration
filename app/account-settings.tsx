@@ -121,8 +121,6 @@ const AccountSettingsScreen: React.FC = () => {
     }
   };
 
-  // --- [PERBAIKAN] ---
-  // Fungsi ini sekarang mengirimkan password lama dan baru ke API
   const handleSubmitPasswordChange = async (passwords: {
     current: string;
     new: string;
@@ -134,8 +132,6 @@ const AccountSettingsScreen: React.FC = () => {
     });
     setIsSubmitting(false);
 
-    // Jika response tidak null, berarti sukses.
-    // Jika gagal, apiRequest sudah menampilkan alert error dari backend.
     if (response) {
       setPasswordModalVisible(false);
       Alert.alert("Success", "Your password has been changed successfully!");

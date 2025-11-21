@@ -1,4 +1,3 @@
-// app/index.tsx
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Href, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";

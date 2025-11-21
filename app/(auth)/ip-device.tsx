@@ -87,7 +87,7 @@ export default function RegisterDeviceScreen() {
                 focusedInput ? "border-primary border-2" : "border-border"
               } ${!!error ? "border-redDot" : ""}`}
               style={{ lineHeight: 20 }}
-              placeholder="Example: dmouv-utama"
+              placeholder="Example: dmouv"
               placeholderTextColor={Colors.textLight}
               value={uniqueId}
               onChangeText={(text) => {

@@ -35,8 +35,6 @@ export default function HomeScreen() {
   const [time, setTime] = useState("");
   const [userName, setUserName] = useState("User");
 
-  // [MODIFIKASI] Menggunakan useFocusEffect untuk memuat ulang data profil
-  // setiap kali layar ini mendapatkan fokus (misalnya, saat kembali dari halaman lain).
   useFocusEffect(
     useCallback(() => {
       const loadProfileData = async () => {
